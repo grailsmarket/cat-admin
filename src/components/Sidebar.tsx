@@ -334,6 +334,26 @@ export default function Sidebar({ mobileOpen = false, onMobileClose }: SidebarPr
                 </svg>
                 Views
               </Link>
+              {/* Sub-nav: Dashboards */}
+              <Link
+                href='/analytics/dashboards'
+                onClick={closeMobile}
+                className={`ml-4 flex items-center gap-3 rounded-lg px-4 py-2 text-sm transition-colors ${
+                  pathname === '/analytics/dashboards'
+                    ? 'text-primary font-medium'
+                    : 'text-neutral hover:text-foreground'
+                }`}
+              >
+                <svg className='h-5 w-5' fill='none' viewBox='0 0 24 24' stroke='currentColor'>
+                  <path
+                    strokeLinecap='round'
+                    strokeLinejoin='round'
+                    strokeWidth={2}
+                    d='M4 5h6v6H4V5zm10 0h6v6h-6V5zM4 15h6v4H4v-4zm10 0h6v4h-6v-4z'
+                  />
+                </svg>
+                Dashboards
+              </Link>
             </li>
           )}
         </ul>

@@ -241,3 +241,53 @@ export async function fetchMarketShare(
     }
   }
 }
+
+export type DashboardRange = '1d' | '7d' | '30d' | '90d'
+
+export type DashboardAnalyticsData = {
+  range: DashboardRange
+  bucket: 'hour' | 'day'
+  totals: { created: number; published: number }
+  series: Array<{ date: string; created: number; published: number }>
+}
+
+export type DashboardUserSort = 'created' | 'published'
+export type DashboardUserRow = { address: string; created: number; copied: number; published: number }
+
+export type DashboardSort = 'views' | 'copies'
+export type DashboardRow = {
+  name: string
+  slug: string
+  owner: string
+  publishedAt: string
+  views: number
+  copies: number
+}
+
+async function fetchDashboardMetrics<T>(path: string): Promise<{ success: boolean; data?: T; error?: string }> {
+  try {
+    const response = await fetch(`/api/analytics/dashboards${path}`, { credentials: 'include' })
+
+    if (!response.ok) {
+      const error = await response.json()
+      return { success: false, error: error.error || 'Failed to fetch dashboard analytics' }
+    }
+
+    const result = await response.json()
+    return { success: true, data: result.data }
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch dashboard analytics',
+    }
+  }
+}
+
+export const fetchDashboardAnalytics = (range: DashboardRange) =>
+  fetchDashboardMetrics<DashboardAnalyticsData>(`?range=${range}`)
+
+export const fetchDashboardUserLeaderboard = (sort: DashboardUserSort) =>
+  fetchDashboardMetrics<DashboardUserRow[]>(`/leaderboard?type=users&sort=${sort}`)
+
+export const fetchDashboardLeaderboard = (sort: DashboardSort) =>
+  fetchDashboardMetrics<DashboardRow[]>(`/leaderboard?type=dashboards&sort=${sort}`)
